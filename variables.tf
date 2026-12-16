@@ -128,6 +128,54 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        alltrue([for x in v.network_profile.public_ip_address_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        v.network_profile.egress_nat_ip_address_ids == null || (alltrue([for x in v.network_profile.egress_nat_ip_address_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.virtual_network_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        v.network_profile.vnet_configuration.trusted_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.trusted_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        v.network_profile.vnet_configuration.untrusted_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.untrusted_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
         length(v.strata_cloud_manager_tenant_name) > 0
       )
     ])
@@ -147,7 +195,7 @@ EOT
         v.destination_nat == null || alltrue([for item in v.destination_nat : (contains(["TCP", "UDP"], item.protocol))])
       )
     ])
-    error_message = "must be one of: TCP, UDP"
+    error_message = "must be one of: \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -156,6 +204,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 65535"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (item.frontend_config == null || (can(regex("^(/[^/]+/[^/]+)+$", item.frontend_config.public_ip_address_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -187,7 +243,15 @@ EOT
         v.identity == null || (contains(["UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned"
+    error_message = "must be one of: \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
+        v.identity == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -197,6 +261,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 27 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
