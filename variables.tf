@@ -88,10 +88,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
-        can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))
+        (can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))) && (!can(regex("^-|-$", v.name)))
       )
     ])
-    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+    error_message = "all of: may only contain alphanumeric characters and dashes, and must be between 1 and 128 characters in length; cannot start or end with a `-`"
   }
   validation {
     condition = alltrue([
@@ -184,10 +184,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_strata_cloud_managers : (
-        v.destination_nat == null || alltrue([for item in v.destination_nat : (can(regex("^[a-zA-Z0-9-]{1,128}$", item.name)))])
+        v.destination_nat == null || alltrue([for item in v.destination_nat : ((can(regex("^[a-zA-Z0-9-]{1,128}$", item.name))) && (!can(regex("^-|-$", item.name))))])
       )
     ])
-    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+    error_message = "all of: may only contain alphanumeric characters and dashes, and must be between 1 and 128 characters in length; cannot start or end with a `-`"
   }
   validation {
     condition = alltrue([
@@ -261,6 +261,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
